@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Neurologia - Baza pytań</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7fb; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; width: 100%; max-width: 700px; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .option { border: 1px solid #ddd; padding: 12px; margin: 8px 0; border-radius: 8px; cursor: pointer; }
+        .option:hover { background: #f0f0f0; }
+        .correct { background: #d4edda !important; border-color: #28a745; }
+        .wrong { background: #f8d7da !important; border-color: #dc3545; }
+        #summary { display: none; }
+        .wrong-q { color: #dc3545; margin-bottom: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-app">
+    <div id="quiz-content">
+        <h3 id="question">Ładowanie...</h3>
+        <div id="options"></div>
+    </div>
+    <div id="summary">
+        <h2>Podsumowanie</h2>
+        <p id="final-score"></p>
+        <h4>Pytania do poprawy:</h4>
+        <div id="wrong-list"></div>
+        <button onclick="location.reload()">Rozwiąż ponownie</button>
+    </div>
+</div>
+
+<script>
+    const data = [
+        { q: "1. Tetraplegia dotyczy uszkodzenia kręgosłupa w odcinku:", o: ["A. lędźwiowym", "B. piersiowym", "C. szyjnym", "D. krzyżowym"], c: 2 },
+        { q: "2. W zespole poprzecznego uszkodzenia rdzenia kręgowego rozwija się:", o: ["A. kwasica oddechowa", "B. zasadowica metaboliczna", "C. kwasica metaboliczna", "D. zasadowica oddechowa"], c: 2 },
+        { q: "3. Uszkodzenie poprzeczne rdzenia kręgowego pomiędzy 5. kręgiem szyjnym a 1. kręgiem piersiowym prowadzi do:", o: ["A. Paraplegii", "B. Hemiplegii", "C. Tetraplegii", "D. Monoplegii"], c: 2 },
+        { q: "4. Skutkiem wstrząsu rdzeniowego może być:", o: ["A. wzrost ciśnienia tętniczego, tachykardia, zaparcia", "B. powstanie odleżyn, wstrząs hipowolemiczny, wrzód żołądka", "C. hipotermia, hiperglikemia, wrzód dwunastnicy", "D. wstrząs kardiogenny, zakrzepica żył głębokich, biegunka"], c: 1 },
+        { q: "5. Do triady objawów choroby Parkinsona należy:", o: ["A. drżenie spoczynkowe, spowolnienie i sztywność mięśni", "B. drżenie zamiarowe, spowolnienie i sztywność mięśni", "C. drżenie spoczynkowe, nadpobudliwość ruchowa i wiotkość mięśni", "D. drżenie zamiarowe, zaburzenia równowagi i wiotkość mięśni"], c: 0 },
+        { q: "6. Choroba Parkinsona, wskaż zdanie prawdziwe:", o: ["A. schorzenie OUN o charakterze ostrym", "B. schorzenie obwodowego układu nerwowego", "C. schorzenie OUN, zmiany w istocie czarnej, spadek dopaminy", "D. schorzenie OUN, motywacja do leżenia"], c: 2 },
+        { q: "7. Diagnostyka kliniczna choroby Alzheimera obejmuje:", o: ["A. wyłącznie płyn mózgowo-rdzeniowy", "B. jedynie testy psychologiczne", "C. RTG czaszki", "D. testy, krew (TSH, B12), TK"], c: 3 },
+        { q: "8. Sztywność mięśni to inaczej:", o: ["A. Tremor", "B. Rigor", "C. Spasticitas", "D. Akinesia"], c: 1 },
+        { q: "9. U osób z chorobą Parkinsona istnieje większe ryzyko:", o: ["A. otyłości", "B. padaczki", "C. upadków, urazów, niedożywienia", "D. wzrostu ciśnienia"], c: 2 },
+        { q: "10. Choroba Alzheimera – wskaż odpowiedź BŁĘDNĄ:", o: ["A. najczęstsza przyczyna otępienia", "B. beta-amyloid", "C. zanik kory", "D. rozpoznanie EEG"], c: 3 },
+        { q: "11. Do głównych objawów choroby Alzheimera zaliczamy:", o: ["A. porażenia spastyczne", "B. zaburzenia widzenia", "C. zaburzenia pamięci, afazję", "D. objawy oponowe"], c: 2 },
+        { q: "12. Edukacja SM – wskaż FAŁSZYWE:", o: ["A. objawy grypopodobne", "B. technika iniekcji", "C. podanie po 5h", "D. monitorowanie wkłucia"], c: 2 },
+        { q: "13. W sytuacji przymrożenia w chorobie Parkinsona zalecisz:", o: ["A. pociągnięcie", "B. nakazanie marszu", "C. wózek", "D. wyobrażenie przeszkody"], c: 3 },
+        { q: "14. Objaw Lhermitte'a to:", o: ["A. ból korzeniowy", "B. sztywność karku", "C. prąd wzdłuż kręgosłupa", "D. objaw Babińskiego"], c: 2 },
+        { q: "15. Udary zatorowe powstają najczęściej w wyniku:", o: ["A. zakrzepicy żył", "B. pęknięcia tętniaka", "C. miażdżycy szyjnych", "D. migotania przedsionków, wad serca"], c: 3 },
+        { q: "16. Udary hemodynamiczne są związane:", o: ["A. z malformacją", "B. z zatorem", "C. z zatrzymaniem krążenia/wstrząsem", "D. z zakrzepem"], c: 2 },
+        { q: "17. Do modyfikowalnych czynników ryzyka udaru zaliczamy:", o: ["A. wiek", "B. płeć", "C. nadciśnienie, zespół bezdechu", "D. wrodzone wady"], c: 2 },
+        { q: "18. Zaburzenia wyższych czynności w zawale mózgu to:", o: ["A. drżenie", "B. niedowład", "C. afazja, aleksja, agrafia", "D. oczopląs"], c: 2 },
+        { q: "19. 'Zespół połowiczej negacji' rozwija się w przypadku:", o: ["A. rdzenia", "B. pnia", "C. móżdżku", "D. ognisk ciemieniowych/czołowych"], c: 3 },
+        { q: "20. W niedowładach piramidowych dochodzi do:", o: ["A. napięcia wiotkiego", "B. fascykulacji", "C. napięcia spastycznego", "D. napięcia zmiennego"], c: 2 },
+        { q: "21. Udaru krwotocznego móżdżku:", o: ["A. niedowład z afazją", "B. rozwój wielodniowy", "C. zawroty, wymioty, ataksja, śpiączka", "D. Lhermitte"], c: 2 },
+        { q: "22. Dużym zagrożeniem w krwotoku podpajęczynówkowym jest:", o: ["A. zawał", "B. SM", "C. skurcz naczyń", "D. zapalenie opon"], c: 2 },
+        { q: "23. Ułożenie pacjenta na boku niedowładnym ze względu na:", o: ["A. płuca", "B. sondę", "C. propriocepcję", "D. odleżyny"], c: 2 },
+        { q: "24. Napad niedokrwienny mózgu (TIA) trwa:", o: ["A. trwale", "B. do niedowładu", "C. 48h", "D. do 24h"], c: 3 },
+        { q: "25. Skala Hunta i Hessa dotyczy:", o: ["A. udaru", "B. SM", "C. pęknięcia tętniaka", "D. urazu"], c: 2 },
+        { q: "26. Zespół zaniedbywania połowiczego występuje najczęściej:", o: ["A. z niedowładem prawym", "B. urazy rdzenia", "C. z niedowładem lewym", "D. guz móżdżku"], c: 2 },
+        { q: "27. Celem zapobiegania zaniedbywaniu zastosujesz:", o: ["A. strona zdrowa", "B. szafka po zdrowej", "C. aktywizacja chorej strony", "D. leki"], c: 2 },
+        { q: "28. Badanie nerwu przedsionkowego to:", o: ["A. węch", "B. siła", "C. połykanie", "D. zawroty, szumy"], c: 3 },
+        { q: "29. Ruchy mimowolne to:", o: ["A. fascykulacje", "B. drżenie, pląsawica, atetoza", "C. chód", "D. afazja"], c: 1 },
+        { q: "30. Zmniejszenie napięcia mięśniowego to objaw:", o: ["A. OUN", "B. Parkinsona", "C. obwodowego układu/móżdżku", "D. SLA"], c: 2 },
+        { q: "31. Próba Barré polega na:", o: ["A. Romberg", "B. palec-nos", "C. wyciągnięcie kończyn", "D. pięta-kolano"], c: 2 },
+        { q: "32. Babiński to:", o: ["A. Rossolimo", "B. Kernig", "C. Babiński", "D. Brudziński"], c: 2 },
+        { q: "33. Zapalenie opon mózgowych to:", o: ["A. bradykardia", "B. afazja", "C. gorączka, wymioty, światłowstręt", "D. drżenie"], c: 2 },
+        { q: "34. Objaw Kerniga różni się od Laségue'a tym, że:", o: ["A. głowa", "B. siedząca", "C. komponent kurczowy", "D. ból"], c: 2 },
+        { q: "35. Spadek glukozy w płynie mózgowo-rdzeniowym występuje w:", o: ["A. SM", "B. wirusowym zapaleniu", "C. bakteryjnym zapaleniu", "D. przepuklinie"], c: 2 },
+        { q: "36. Prążki IgG w płynie występują w:", o: ["A. Parkinsonie", "B. miastenii", "C. urazach", "D. SM, kiła, zapalenia"], c: 3 },
+        { q: "37. Czaszka łódkowata wynika z:", o: ["A. wodogłowia", "B. urazu", "C. zrośnięcia szwów", "D. trisomii"], c: 2 },
+        { q: "38. Małogłowie to:", o: ["A. wodogłowie", "B. szwy", "C. niedorozwój", "D. przepuklina"], c: 2 },
+        { q: "39. Wady rozwojowe wynikają z:", o: ["A. genów matki", "B. wieku", "C. czynników genetycznych i zew.", "D. pozycji"], c: 2 },
+        { q: "40. Arnold-Chiari współistnieje z:", o: ["A. trisomią", "B. szwami", "C. płaskopodstawiem, przepukliną", "D. zanikiem"], c: 2 },
+        { q: "41. Encefalopatia dziecięca objawia się:", o: ["A. zanikiem kory", "B. utratą słuchu", "C. zaburzeniami zachowania", "D. niedowładem"], c: 2 },
+        { q: "42. Prążki oligoklonalne występują w:", o: ["A. białaczce", "B. metale", "C. krążku", "D. SM, kiła, zapalenia"], c: 3 },
+        { q: "43. Przeciwciała antyfosfolipidowe badamy u kobiet z:", o: ["A. SM", "B. padaczką", "C. udarem", "D. guzem"], c: 2 },
+        { q: "44. Ocena pnia mózgu to:", o: ["A. EEG", "B. słuchowe potencjały", "C. GCS", "D. SPECT"], c: 1 },
+        { q: "45. Locked-in syndrome to:", o: ["A. śpiączka", "B. afazja", "C. demencja", "D. przytomny, bez ruchu"], c: 3 },
+        { q: "46. Tachykardia neurologiczna występuje w:", o: ["A. wstrząsie rdzeniowym", "B. lekach", "C. błędnym", "D. hipoksji, ICP"], c: 3 },
+        { q: "47. MMSE to:", o: ["A. Norton", "B. GCS", "C. MMSE", "D. Barthel"], c: 2 },
+        { q: "48. Reakcja konsensualna to:", o: ["A. brak", "B. rozszerzenie", "C. zwężenie drugiej źrenicy", "D. rytmiczne"], c: 2 },
+        { q: "49. Zespół miauczenia kota to:", o: ["A. wodogłowie", "B. makrosomia", "C. małogłowie, niedorozwój", "D. rozszczep"], c: 2 },
+        { q: "50. Down to trisomia:", o: ["A. 13", "B. 18", "C. 21", "D. 23"], c: 2 },
+        { q: "51. Tarń dwudzielna to:", o: ["A. przemieszczenie", "B. szwy", "C. brak spojenia łuków", "D. agenezja"], c: 2 },
+        { q: "52. Oddech Cheyne-Stokesa to:", o: ["A. głęboki", "B. płytki", "C. hiperwentylacja z bezdechem", "D. świst"], c: 2 },
+        { q: "53. Klinefeltera to:", o: ["A. 21", "B. X0", "C. delecja", "D. XXY"], c: 3 },
+        { q: "54. Turnera to:", o: ["A. Y", "B. 18", "C. X0", "D. dystrofina"], c: 2 },
+        { q: "55. Zmniejszone napięcie to:", o: ["A. piramidowe", "B. Parkinson", "C. SM", "D. obwodowy układ/móżdżek"], c: 3 },
+        { q: "56. Zapalenie opon to:", o: ["A. afazja", "B. drżenie", "C. gorączka, wymioty", "D. porażenie"], c: 2 },
+        { q: "57. Miedź w moczu badamy w:", o: ["A. Alzheimerze", "B. SM", "C. Huntingtonie", "D. Wilsonie"], c: 3 },
+        { q: "58. Źrenice szpilkowate to:", o: ["A. atropina", "B. śmierć pnia", "C. opium/amfetamina", "D. jaskra"], c: 2 },
+        { q: "59. Hipotermia neurologiczna w:", o: ["A. SAH", "B. ICP", "C. padaczce", "D. wstrząsie rdzeniowym/śpiączce"], c: 3 },
+        { q: "60. Zaburzenia mowy wykonawczej to:", o: ["A. Broca", "B. Wernicke", "C. Dyzartria/anartria", "D. Aleksja"], c: 2 }
+    ];
+
+    let current = 0, good = 0, bad = 0;
+    let wrongAnswers = [];
+
+    function show() {
+        const q = data[current];
+        document.getElementById('question').innerText = q.q;
+        const optDiv = document.getElementById('options');
+        optDiv.innerHTML = '';
+        q.o.forEach((text, i) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = text;
+            div.onclick = () => check(i, div);
+            optDiv.appendChild(div);
+        });
+    }
+
+    function check(i, el) {
+        const q = data[current];
+        const all = document.querySelectorAll('.option');
+        if (i === q.c) {
+            el.classList.add('correct');
+            good++;
+        } else {
+            el.classList.add('wrong');
+            all[q.c].classList.add('correct');
+            bad++;
+            wrongAnswers.push(q.q);
+        }
+        setTimeout(next, 800);
+    }
+
+    function next() {
+        current++;
+        if (current < data.length) show();
+        else finish();
+    }
+
+    function finish() {
+        document.getElementById('quiz-content').style.display = 'none';
+        document.getElementById('summary').style.display = 'block';
+        document.getElementById('final-score').innerText = `Wynik: ${good} poprawnych, ${bad} błędnych.`;
+        const list = document.getElementById('wrong-list');
+        wrongAnswers.forEach(q => { const div = document.createElement('div'); div.className = 'wrong-q'; div.innerText = q; list.appendChild(div); });
+    }
+
+    show();
+</script>
+</body>
+</html>
